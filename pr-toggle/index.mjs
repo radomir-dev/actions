@@ -1,68 +1,20 @@
 import fs from 'node:fs';
+import {flippedBetween, markerLine, parseToggles, unticked} from '../lib/comment.mjs';
+import {pullNumber} from '../lib/event.mjs';
+import {client, stickyComment} from '../lib/github.mjs';
 
-const env = process.env;
-const input = (name) => (env[`INPUT_${name.toUpperCase()}`] ?? '').trim();
-const apiUrl = env.GITHUB_API_URL ?? 'https://api.github.com';
-const token = env.GITHUB_TOKEN;
-const [owner, repo] = env.GITHUB_REPOSITORY.split('/');
+const input = (name) => (process.env[`INPUT_${name.toUpperCase()}`] ?? '').trim();
+const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
 
-const marker = `<!-- ${input('marker') || 'pr-slots'} -->`;
-const itemPattern = /^- \[([xX ])\] <!-- toggle:([\w.-]+) -->/gm;
+const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+const number = pullNumber({explicit: input('number'), event});
+const marker = markerLine(input('marker'));
 
-function pullNumber() {
-    if (input('number'))
-        return input('number');
-
-    const event = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
-    const number = event.pull_request?.number ?? event.issue?.number;
-    if (!number)
-        throw new Error('pr-toggle: cannot tell which pull request this run belongs to; pass the number input');
-    return String(number);
-}
-
-const number = pullNumber();
-
-async function api(path, init = {}) {
-    const response = await fetch(`${apiUrl}${path}`, {
-        ...init,
-        headers: {
-            accept: 'application/vnd.github+json',
-            authorization: `Bearer ${token}`,
-            'content-type': 'application/json',
-            ...init.headers,
-        },
-    });
-    if (!response.ok)
-        throw new Error(`${init.method ?? 'GET'} ${path} returned ${response.status}: ${await response.text()}`);
-    return response.status === 204 ? null : response.json();
-}
-
-async function sticky() {
-    for (let page = 1; ; page += 1) {
-        const batch = await api(`/repos/${owner}/${repo}/issues/${number}/comments?per_page=100&page=${page}`);
-        const found = batch.find((comment) => comment.body.includes(marker));
-        if (found)
-            return found;
-        if (batch.length < 100)
-            return null;
-    }
-}
-
-function parse(body) {
-    const state = {};
-    for (const [, box, id] of body.matchAll(itemPattern))
-        state[id] = box !== ' ';
-    return state;
-}
-
-const event = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
 const edited = event.comment?.body?.includes(marker) ? event.comment : null;
-const stickyComment = edited ? null : await sticky();
-const body = edited?.body ?? stickyComment?.body ?? '';
-const state = parse(body);
-const before = edited && event.changes?.body?.from ? parse(event.changes.body.from) : {};
-const off = Object.keys(state).filter((id) => !state[id]);
-const flipped = Object.keys(state).filter((id) => id in before && before[id] !== state[id]);
+const current = edited ? null : await stickyComment(client({token: process.env.GITHUB_TOKEN}), {owner, repo, number, marker});
+const body = edited?.body ?? current?.body ?? '';
+const state = parseToggles(body);
+const before = edited && event.changes?.body?.from ? parseToggles(event.changes.body.from) : {};
 
-fs.appendFileSync(env.GITHUB_OUTPUT,
-    `state=${JSON.stringify(state)}\noff=${JSON.stringify(off)}\nflipped=${JSON.stringify(flipped)}\n`);
+fs.appendFileSync(process.env.GITHUB_OUTPUT,
+    `state=${JSON.stringify(state)}\noff=${JSON.stringify(unticked(state))}\nflipped=${JSON.stringify(flippedBetween(before, state))}\n`);

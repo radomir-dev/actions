@@ -31,6 +31,12 @@ Reads the toggles. Exposes `state` (object), `off` (array of ids that are untick
 
 Takes `number` and `marker`, both optional, as above.
 
+## pr-guard
+
+Decides whether the sender may trigger a run by editing the comment. Bots always may; a pull request event needs no check at all. Exposes `allowed` as `"true"` or `"false"`.
+
+Takes `event-name`, `sender-type`, `sender-login` and `allowed-permissions`.
+
 ## pr-comment.yml
 
 A reusable workflow that does the boilerplate every project repeats: resolve the pull request, refuse edits from people who cannot be trusted with them, write the footer slot, read the toggles.
@@ -44,6 +50,12 @@ jobs:
 Inputs: `marker`, `template`, `number`, `allowed-permissions` (default `admin,maintain,write`, checked only for comment edits; bots always pass). Outputs: `number`, `short`, `sha`, `base-sha`, `state`, `off`, `flipped`.
 
 Every consumer keeps its own rules: which labels restart what, which slots exist, what happens when a toggle is off.
+
+## Tests
+
+`node --test "test/*.test.mjs"` covers the pure logic in `lib/`: slot replacement, toggle parsing, flip detection, the permission decision and pull request number resolution. No network, no token.
+
+`.github/workflows/self-test.yml` covers the wiring on a real pull request: it opens the comment from the template, writes a slot, reads the toggles back, then fetches the comment and asserts it holds what was written.
 
 ## Releasing
 

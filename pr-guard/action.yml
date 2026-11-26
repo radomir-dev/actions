@@ -1,0 +1,35 @@
+name: Check who may trigger a run
+description: Decides whether the sender of the event is allowed to make the workflow run, by repository permission.
+
+inputs:
+  event-name:
+    description: Name of the running event, as in github.event_name.
+    required: true
+  sender-type:
+    description: Type of the sender, as in github.event.sender.type.
+    required: true
+  sender-login:
+    description: Login of the sender, as in github.event.sender.login.
+    required: true
+  allowed-permissions:
+    description: Comma-separated repository permissions that may trigger a run by editing the comment.
+    required: false
+    default: admin,maintain,write
+
+outputs:
+  allowed:
+    description: '"true" when the run may continue.'
+    value: ${{ steps.run.outputs.allowed }}
+
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        INPUT_EVENT_NAME: ${{ inputs.event-name }}
+        INPUT_SENDER_TYPE: ${{ inputs.sender-type }}
+        INPUT_SENDER_LOGIN: ${{ inputs.sender-login }}
+        INPUT_ALLOWED_PERMISSIONS: ${{ inputs.allowed-permissions }}
+      run: node "$GITHUB_ACTION_PATH/index.mjs"
