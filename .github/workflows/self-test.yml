@@ -23,14 +23,17 @@ jobs:
     needs: comment
     if: needs.comment.outputs.state != ''
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ needs.comment.outputs.number }}
+      STATE: ${{ needs.comment.outputs.state }}
+      OFF: ${{ needs.comment.outputs.off }}
+      FLIPPED: ${{ needs.comment.outputs.flipped }}
     steps:
       - uses: actions/checkout@v7
 
       - name: Both toggles are reported
-        env:
-          STATE: ${{ needs.comment.outputs.state }}
-          OFF: ${{ needs.comment.outputs.off }}
-          FLIPPED: ${{ needs.comment.outputs.flipped }}
         run: |
           echo "state:   $STATE"
           echo "off:     $OFF"
@@ -44,3 +47,10 @@ jobs:
           template: .github/pr-comment.md
           slot: preview
           text: self-test, flipped ${{ needs.comment.outputs.flipped }}, off ${{ needs.comment.outputs.off }}
+
+      - name: The comment holds exactly that
+        run: |
+          body=$(gh api "repos/$REPO/issues/$NUMBER/comments" --paginate \
+            --jq '.[] | select(.body | contains("<!-- pr-slots -->")) | .body')
+          grep -Fq "self-test, flipped $FLIPPED, off $OFF" <<< "$body"
+          grep -Fq "actions/runs/$GITHUB_RUN_ID" <<< "$body"
