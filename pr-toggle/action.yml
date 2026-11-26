@@ -1,0 +1,34 @@
+name: Read the sticky PR comment checkboxes
+description: Parses the toggle boxes of a sticky pull request comment and exposes their state.
+
+inputs:
+  number:
+    description: Pull request number. Defaults to the pull request of the running event.
+    required: false
+    default: ''
+  marker:
+    description: HTML marker identifying the sticky comment.
+    required: false
+    default: pr-slots
+
+outputs:
+  state:
+    description: JSON object of toggle id to checkbox state.
+    value: ${{ steps.run.outputs.state }}
+  off:
+    description: JSON array of toggle ids whose checkbox is unticked.
+    value: ${{ steps.run.outputs.off }}
+  flipped:
+    description: JSON array of toggle ids whose checkbox changed in the triggering edit.
+    value: ${{ steps.run.outputs.flipped }}
+
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        INPUT_NUMBER: ${{ inputs.number }}
+        INPUT_MARKER: ${{ inputs.marker }}
+      run: node "$GITHUB_ACTION_PATH/index.mjs"

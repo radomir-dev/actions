@@ -1,0 +1,46 @@
+name: Self test
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+  issue_comment:
+    types:
+      - edited
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  comment:
+    uses: ./.github/workflows/pr-comment.yml
+
+  verify:
+    name: Verify
+    needs: comment
+    if: needs.comment.outputs.state != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Both toggles are reported
+        env:
+          STATE: ${{ needs.comment.outputs.state }}
+          OFF: ${{ needs.comment.outputs.off }}
+          FLIPPED: ${{ needs.comment.outputs.flipped }}
+        run: |
+          echo "state:   $STATE"
+          echo "off:     $OFF"
+          echo "flipped: $FLIPPED"
+          jq -e 'has("preview") and has("visual")' <<< "$STATE" > /dev/null
+
+      - name: Write what the toggles said
+        uses: radomir-dev/actions/pr-slot@v1
+        with:
+          number: ${{ needs.comment.outputs.number }}
+          template: .github/pr-comment.md
+          slot: preview
+          text: self-test, flipped ${{ needs.comment.outputs.flipped }}, off ${{ needs.comment.outputs.off }}

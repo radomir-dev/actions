@@ -1,0 +1,50 @@
+# actions
+
+Two composite actions and one reusable workflow that keep a sticky comment on a pull request: status slots written by the workflow, checkboxes read back to gate jobs.
+
+Nothing here knows about a particular repository. Everything a project needs to say arrives as an input.
+
+## Contract
+
+A sticky comment is any comment whose body contains the marker `<!-- pr-slots -->`, on its own line, near the top. Inside it:
+
+1. A slot is `<!-- slot:name -->` … `<!-- /slot:name -->`. `pr-slot` replaces everything between the two, including the newlines it wrote last time.
+2. A toggle is a task list item that ends with a toggle marker, `- [ ] <!-- toggle:name -->`. `pr-toggle` reports the state of every one of them.
+
+Copy `.github/pr-comment.md` from this repository as a starting point. Every slot and toggle the workflow uses must exist in the template: `pr-slot` fails loudly rather than appending markup it cannot know the shape of.
+
+## pr-slot
+
+Writes one slot. Opens the comment from `template` when the pull request has none yet.
+
+| input      | required | default   | meaning                                                    |
+| ---------- | -------- | --------- | ---------------------------------------------------------- |
+| `slot`     | yes      |           | slot name                                                  |
+| `text`     | no       | empty     | markdown for the slot                                      |
+| `number`   | no       | from event| pull request number                                        |
+| `marker`   | no       | `pr-slots`| sticky comment marker                                      |
+| `template` | no       | empty     | path to the comment template, needed to open the comment   |
+
+## pr-toggle
+
+Reads the toggles. Exposes `state` (object), `off` (array of ids that are unticked) and `flipped` (array of ids that changed in the edit that triggered the run).
+
+Takes `number` and `marker`, both optional, as above.
+
+## pr-comment.yml
+
+A reusable workflow that does the boilerplate every project repeats: resolve the pull request, refuse edits from people who cannot be trusted with them, write the footer slot, read the toggles.
+
+```yaml
+jobs:
+  comment:
+    uses: radomir-dev/actions/.github/workflows/pr-comment.yml@v1
+```
+
+Inputs: `marker`, `template`, `number`, `allowed-permissions` (default `admin,maintain,write`, checked only for comment edits; bots always pass). Outputs: `number`, `short`, `sha`, `base-sha`, `state`, `off`, `flipped`.
+
+Every consumer keeps its own rules: which labels restart what, which slots exist, what happens when a toggle is off.
+
+## Releasing
+
+Tags are `v1`, `v2`, … and move on every compatible change. A breaking change to inputs, outputs or the comment contract gets a new tag.

@@ -1,0 +1,36 @@
+name: Replace a slot of the sticky PR comment
+description: Writes one marked region of a sticky pull request comment and leaves the rest of the body alone.
+
+inputs:
+  slot:
+    description: Region id, as in the slot markers of the comment.
+    required: true
+  text:
+    description: Markdown that replaces everything between the slot markers.
+    required: false
+    default: ''
+  number:
+    description: Pull request number. Defaults to the pull request of the running event.
+    required: false
+    default: ''
+  marker:
+    description: HTML marker identifying the sticky comment.
+    required: false
+    default: pr-slots
+  template:
+    description: Path to the comment template, used to open the comment when it does not exist yet.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        INPUT_NUMBER: ${{ inputs.number }}
+        INPUT_MARKER: ${{ inputs.marker }}
+        INPUT_SLOT: ${{ inputs.slot }}
+        INPUT_TEXT: ${{ inputs.text }}
+        INPUT_TEMPLATE: ${{ inputs.template }}
+      run: node "$GITHUB_ACTION_PATH/index.mjs"

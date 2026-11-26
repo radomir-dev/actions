@@ -1,0 +1,118 @@
+name: PR comment
+
+on:
+  workflow_call:
+    inputs:
+      marker:
+        description: HTML marker identifying the sticky comment.
+        type: string
+        default: pr-slots
+      template:
+        description: Path to the comment template, used to open the comment when it does not exist yet.
+        type: string
+        default: .github/pr-comment.md
+      number:
+        description: Pull request number. Defaults to the pull request of the running event.
+        type: string
+        default: ''
+      allowed-permissions:
+        description: Comma-separated repository permissions allowed to trigger a run by editing the comment.
+        type: string
+        default: admin,maintain,write
+    outputs:
+      number:
+        description: Pull request number the comment belongs to.
+        value: ${{ jobs.comment.outputs.number }}
+      sha:
+        description: Head commit of the pull request.
+        value: ${{ jobs.comment.outputs.sha }}
+      short:
+        description: Head commit of the pull request, first seven characters.
+        value: ${{ jobs.comment.outputs.short }}
+      base-sha:
+        description: Base commit of the pull request.
+        value: ${{ jobs.comment.outputs.base-sha }}
+      state:
+        description: JSON object of toggle id to checkbox state.
+        value: ${{ jobs.comment.outputs.state }}
+      off:
+        description: JSON array of toggle ids whose checkbox is unticked.
+        value: ${{ jobs.comment.outputs.off }}
+      flipped:
+        description: JSON array of toggle ids flipped in the triggering edit.
+        value: ${{ jobs.comment.outputs.flipped }}
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  comment:
+    name: Comment
+    runs-on: ubuntu-latest
+    outputs:
+      number: ${{ steps.pull.outputs.number }}
+      short: ${{ steps.pull.outputs.short }}
+      sha: ${{ steps.pull.outputs.sha }}
+      base-sha: ${{ steps.pull.outputs.base-sha }}
+      state: ${{ steps.read.outputs.state }}
+      off: ${{ steps.read.outputs.off }}
+      flipped: ${{ steps.read.outputs.flipped }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Resolve the pull request
+        id: pull
+        env:
+          NUMBER: ${{ inputs.number }}
+          EVENT_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: |
+          number="${NUMBER:-$EVENT_NUMBER}"
+          if [ -z "$number" ]; then
+            echo "no pull request in this event; pass the number input" >&2
+            exit 1
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          gh api "repos/$REPO/pulls/$number" \
+            --jq '"sha=\(.head.sha)", "base-sha=\(.base.sha)", "short=\(.head.sha[0:7])"' >> "$GITHUB_OUTPUT"
+
+      - name: Check who may trigger a run
+        id: guard
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SENDER: ${{ github.event.sender.login }}
+          SENDER_TYPE: ${{ github.event.sender.type }}
+          ALLOWED: ${{ inputs.allowed-permissions }}
+        run: |
+          if [ "$EVENT_NAME" != "issue_comment" ] || [ "$SENDER_TYPE" = "Bot" ]; then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          permission=$(gh api "repos/$REPO/collaborators/$SENDER/permission" --jq .permission 2>/dev/null || echo none)
+          echo "sender=$SENDER permission=$permission allowed=$ALLOWED"
+          case ",$ALLOWED," in
+            *",$permission,"*) echo "allowed=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "allowed=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Write the footer
+        if: steps.guard.outputs.allowed == 'true'
+        uses: radomir-dev/actions/pr-slot@v1
+        with:
+          number: ${{ steps.pull.outputs.number }}
+          marker: ${{ inputs.marker }}
+          template: ${{ inputs.template }}
+          slot: footer
+          text: <sub>${{ steps.pull.outputs.short }} · [run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})</sub>
+
+      - name: Read the checkboxes
+        id: read
+        if: steps.guard.outputs.allowed == 'true'
+        uses: radomir-dev/actions/pr-toggle@v1
+        with:
+          number: ${{ steps.pull.outputs.number }}
+          marker: ${{ inputs.marker }}
