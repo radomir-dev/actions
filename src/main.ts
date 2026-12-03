@@ -2,6 +2,7 @@ import { flipTask, renderComment } from "pr-scene";
 import "pr-scene/styles.css";
 import "@primer/css/dist/markdown.css";
 import "./site.css";
+import "./playground.css";
 import { renderChrome } from "./chrome";
 import { presets, templateSource, workflowYaml } from "./presets";
 import { flippedBetween, parseToggles, unticked } from "../lib/comment.mjs";
