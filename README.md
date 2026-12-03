@@ -1,6 +1,6 @@
 # actions
 
-Two composite actions and one reusable workflow that keep a sticky comment on a pull request: status slots written by the workflow, checkboxes read back to gate jobs.
+Two composite actions and a reusable workflow that keep a sticky comment on a pull request: status slots written by the workflow, checkboxes read back to gate jobs. A release workflow turns conventional commits into tagged releases.
 
 Nothing here knows about a particular repository. Everything a project needs to say arrives as an input.
 
@@ -59,4 +59,6 @@ Every consumer keeps its own rules: which labels restart what, which slots exist
 
 ## Releasing
 
-Tags are `v1`, `v2`, … and move on every compatible change. A breaking change to inputs, outputs or the comment contract gets a new tag.
+Every push to `main` runs the tests and reads the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) since the last release: a `feat` bumps the minor version, a `fix` or `perf` the patch, and a `!` or `BREAKING CHANGE` the major. Nothing else cuts a release.
+
+A release is tagged `vX.Y.Z` with its notes, and the major tag `vX` moves to it, so consumers keep pinning `@v1` and a breaking change to inputs, outputs or the comment contract is what moves them to `@v2`.
