@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {flippedBetween, markerLine, parseToggles, replaceSlot, unticked} from '../lib/comment.mjs';
+import {flippedBetween, markerLine, parseToggles, replaceSlot, tickToggles, unticked} from '../lib/comment.mjs';
 
 const body = [
     markerLine(),
@@ -60,4 +60,25 @@ test('flipped reports only toggles that changed from on to off or back', () => {
 
 test('a toggle that only appears now did not flip', () => {
     assert.deepEqual(flippedBetween({}, {preview: true}), []);
+});
+
+test('ticking switches the named boxes on and leaves the rest alone', () => {
+    const toggles = ['- [ ] <!-- toggle:preview -->', '- [ ] <!-- toggle:visual -->'].join('\n');
+    const ticked = tickToggles(toggles, ['visual']);
+    assert.equal(ticked, ['- [ ] <!-- toggle:preview -->', '- [x] <!-- toggle:visual -->'].join('\n'));
+});
+
+test('ticking an id that is absent changes nothing', () => {
+    const toggles = '- [ ] <!-- toggle:preview -->';
+    assert.equal(tickToggles(toggles, ['visual']), toggles);
+});
+
+test('ticking matches an id with regex characters literally', () => {
+    const toggles = '- [ ] <!-- toggle:a.b+c -->';
+    assert.equal(tickToggles(toggles, ['a.b+c']), '- [x] <!-- toggle:a.b+c -->');
+});
+
+test('ticking a box that is already on changes nothing', () => {
+    const toggles = '- [x] <!-- toggle:preview -->';
+    assert.equal(tickToggles(toggles, ['preview']), toggles);
 });
