@@ -25,7 +25,10 @@ export default defineConfig(({ command }) => ({
   plugins: [
     {
       name: "demo-metadata",
-      transformIndexHtml: (html: string) => html.replaceAll("__CANONICAL_URL__", canonicalUrl),
+      transformIndexHtml: (html: string) =>
+        html
+          .replaceAll("__CANONICAL_URL__", canonicalUrl)
+          .replaceAll("__REPO_URL__", `https://github.com/${repoSlug()}`),
     },
   ],
   build: { outDir: "dist" },

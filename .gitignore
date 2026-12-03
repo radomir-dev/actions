@@ -2,3 +2,4 @@ node_modules
 dist
 .slim/
 .slim-*/
+.playwright-mcp/

@@ -1,48 +1,107 @@
-import { renderComment, renderMarkdown } from "pr-scene";
+import { flipTask, renderComment } from "pr-scene";
 import "pr-scene/styles.css";
 import "@primer/css/dist/markdown.css";
 import "./site.css";
 import { renderChrome } from "./chrome";
-import { sections, type Example, type Run, type Section } from "./examples";
+import { presets, templateSource, workflowYaml } from "./presets";
+import { flippedBetween, parseToggles, unticked } from "../lib/comment.mjs";
 
-const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
 
-const escape = (value: string): string => value.replace(/[&<>"]/g, (char) => ENTITIES[char] ?? char);
+const escapeHtml = (value: string): string =>
+  value.replace(/[&<>]/g, (char) => ENTITIES[char] ?? char);
 
-function renderRun(run: Run): string {
-  const card = renderComment({ author: "github-actions", bot: true, body: run.body });
-  const label = run.label ? `<p class="run-label">${escape(run.label)}</p>` : "";
-  return `<div class="run"><div class="ps-root" data-theme="light"><div class="ps-page">
-    ${label}<div class="ps-timeline">${card}</div>
-  </div></div></div>`;
+const highlightYaml = (source: string): string =>
+  escapeHtml(source)
+    .replace(/^(#.*)$/gm, '<span class="tok-comment">$1</span>')
+    .replace(/^(\s*)([\w.-]+):/gm, '$1<span class="tok-key">$2</span>:');
+
+const highlightMarkdown = (source: string): string =>
+  escapeHtml(source).replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="tok-comment">$1</span>');
+
+const presetsEl = document.querySelector<HTMLElement>("#presets")!;
+const noteEl = document.querySelector<HTMLElement>("#preset-note")!;
+const codeEl = document.querySelector<HTMLElement>("#code")!;
+const previewEl = document.querySelector<HTMLElement>("#preview")!;
+const readoutEl = document.querySelector<HTMLElement>("#readout")!;
+
+let preset = presets[0];
+let body = preset.body;
+let flipped: string[] = [];
+let edited = false;
+let pane: "workflow" | "template" = "workflow";
+
+function paintPresets(): void {
+  presetsEl.innerHTML = presets
+    .map(
+      (candidate) =>
+        `<button type="button" role="tab" class="preset${candidate === preset ? " is-active" : ""}" data-preset="${candidate.id}" aria-selected="${candidate === preset}">${escapeHtml(candidate.label)}</button>`,
+    )
+    .join("");
+  noteEl.textContent = preset.note;
 }
 
-function renderExample(example: Example): string {
-  return `<article class="example">
-    <h3>${escape(example.title)}</h3>
-    <div class="example-note">${renderMarkdown(example.note)}</div>
-    <div class="frame">${example.runs.map(renderRun).join("")}</div>
-  </article>`;
+function paintCode(): void {
+  codeEl.innerHTML =
+    pane === "workflow" ? highlightYaml(workflowYaml(preset)) : highlightMarkdown(templateSource);
+  for (const tab of document.querySelectorAll<HTMLElement>(".tab"))
+    tab.setAttribute("aria-selected", String(tab.dataset.pane === pane));
 }
 
-function renderSection(section: Section): string {
-  return `<section id="${section.id}">
-    <p class="eyebrow">${section.eyebrow}</p>
-    <h2>${escape(section.title)}</h2>
-    <div class="section-note">${renderMarkdown(section.note)}</div>
-    ${section.examples.map(renderExample).join("")}
-  </section>`;
+function paintPreview(): void {
+  const card = renderComment({ author: "github-actions", bot: true, edited, body });
+  previewEl.innerHTML = `<div class="ps-root" data-theme="light"><div class="ps-page"><div class="ps-timeline">${card}</div></div></div>`;
 }
 
-const page = `<main>
-  <h1>What the sticky comment looks like</h1>
-  <p class="lead">pr-slot and pr-toggle keep one comment on a pull request up to date: statuses written by jobs, and checkboxes read back to decide what runs next.</p>
-  <p class="meta">Rendered with <a href="https://github.com/radomir-dev/pr-scene">pr-scene</a> · Source: <a href="${__REPO_URL__}">radomir-dev/actions</a></p>
-  ${sections.map(renderSection).join("")}
-</main>`;
+function paintReadout(): void {
+  const state = parseToggles(body);
+  const rows: Array<[string, string]> = [
+    ["state", JSON.stringify(state)],
+    ["off", JSON.stringify(unticked(state))],
+    ["flipped", JSON.stringify(flipped)],
+  ];
+  readoutEl.innerHTML = rows
+    .map(([key, value]) => `<div><dt>${key}</dt><dd>${escapeHtml(value)}</dd></div>`)
+    .join("");
+}
+
+function paint(): void {
+  paintPresets();
+  paintCode();
+  paintPreview();
+  paintReadout();
+}
+
+presetsEl.addEventListener("click", (event) => {
+  const button = (event.target as HTMLElement).closest<HTMLElement>("[data-preset]");
+  const next = presets.find((candidate) => candidate.id === button?.dataset.preset);
+  if (!next) return;
+  preset = next;
+  body = next.body;
+  flipped = [];
+  edited = false;
+  paint();
+});
+
+for (const tab of document.querySelectorAll<HTMLElement>(".tab"))
+  tab.addEventListener("click", () => {
+    pane = tab.dataset.pane === "template" ? "template" : "workflow";
+    paintCode();
+  });
+
+previewEl.addEventListener("change", (event) => {
+  const boxes = [...previewEl.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+  const index = boxes.indexOf(event.target as HTMLInputElement);
+  if (index < 0) return;
+  const before = parseToggles(body);
+  body = flipTask(body, index);
+  flipped = flippedBetween(before, parseToggles(body));
+  edited = true;
+  paintPreview();
+  paintReadout();
+});
 
 const chrome = renderChrome();
 document.body.insertAdjacentHTML("afterbegin", chrome.header);
 document.body.insertAdjacentHTML("beforeend", chrome.footer);
-const root = document.querySelector("#comments");
-if (root) root.innerHTML = page;
+paint();
