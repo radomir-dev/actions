@@ -4,6 +4,8 @@ Two composite actions and one reusable workflow that keep a sticky comment on a 
 
 Nothing here knows about a particular repository. Everything a project needs to say arrives as an input.
 
+What the comments look like: <https://radomir.dev/actions/>, rendered with [pr-scene](https://github.com/radomir-dev/pr-scene).
+
 ## Contract
 
 A sticky comment is any comment whose body contains the marker `<!-- pr-slots -->`, on its own line, near the top. Inside it:
