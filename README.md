@@ -57,6 +57,8 @@ Every consumer keeps its own rules: which labels restart what, which slots exist
 
 `node --test "test/*.test.mjs"` covers the pure logic in `lib/`: slot replacement, toggle parsing, flip detection, the permission decision and pull request number resolution. No network, no token.
 
+Each action's `README.md` is generated from its `action.yml` by `node script/docs.mjs`; `node script/docs.mjs --check` fails CI when one is stale.
+
 `.github/workflows/self-test.yml` covers the wiring on a real pull request: it opens the comment from the template, writes a slot, reads the toggles back, then fetches the comment and asserts it holds what was written.
 
 ## Releasing

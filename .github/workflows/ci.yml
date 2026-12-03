@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: 22
       - run: node --test "test/*.test.mjs"
+      - run: node script/docs.mjs --check
 
   demo:
     name: Demo
