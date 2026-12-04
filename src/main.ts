@@ -31,6 +31,8 @@ let body = preset.body;
 let flipped: string[] = [];
 let edited = false;
 let pane: "workflow" | "template" = "workflow";
+const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+let theme = scheme.matches ? "dark" : "light";
 
 function paintPresets(): void {
   presetsEl.innerHTML = presets
@@ -51,7 +53,7 @@ function paintCode(): void {
 
 function paintPreview(): void {
   const card = renderComment({ author: "github-actions", bot: true, edited, body });
-  previewEl.innerHTML = `<div class="ps-root" data-theme="light"><div class="ps-page"><div class="ps-timeline">${card}</div></div></div>`;
+  previewEl.innerHTML = `<div class="ps-root" data-theme="${theme}"><div class="ps-page"><div class="ps-timeline">${card}</div></div></div>`;
 }
 
 function paintReadout(): void {
@@ -100,6 +102,11 @@ previewEl.addEventListener("change", (event) => {
   edited = true;
   paintPreview();
   paintReadout();
+});
+
+scheme.addEventListener("change", (event) => {
+  theme = event.matches ? "dark" : "light";
+  paintPreview();
 });
 
 const chrome = renderChrome();

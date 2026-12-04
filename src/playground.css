@@ -1,3 +1,15 @@
+:root {
+  --code-key: #0550ae;
+  --code-comment: #6e7781;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --code-key: #79c0ff;
+    --code-comment: #8b949e;
+  }
+}
+
 .playground {
   margin-top: 28px;
 }
@@ -10,30 +22,30 @@
 
 .preset {
   padding: 5px 14px;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: #ffffff;
-  color: #1f2328;
+  background: var(--panel);
+  color: var(--fg);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
 }
 
 .preset:hover {
-  border-color: #8b949e;
+  border-color: var(--muted);
 }
 
 .preset.is-active {
-  border-color: #1f2328;
-  background: #1f2328;
-  color: #ffffff;
+  border-color: var(--strong);
+  background: var(--strong);
+  color: var(--on-strong);
 }
 
 .preset-note {
   min-height: 3em;
   max-width: 96ch;
   margin: 10px 0 14px;
-  color: #59636e;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -49,15 +61,15 @@
   flex-direction: column;
   min-height: 480px;
   overflow: hidden;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--panel);
 }
 
 .pane-tabs {
   display: flex;
-  border-bottom: 1px solid #d0d7de;
-  background: #f6f8fa;
+  border-bottom: 1px solid var(--border);
+  background: var(--subtle);
 }
 
 .tab {
@@ -66,7 +78,7 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: #59636e;
+  color: var(--muted);
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   font-size: 12px;
   cursor: pointer;
@@ -75,7 +87,7 @@
 .tab.is-active,
 .tab[aria-selected="true"] {
   border-bottom-color: #fd8c73;
-  color: #1f2328;
+  color: var(--fg);
   font-weight: 600;
 }
 
@@ -84,7 +96,7 @@
   margin: 0;
   padding: 16px;
   overflow: auto;
-  color: #1f2328;
+  color: var(--fg);
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   font-size: 12px;
   line-height: 1.65;
@@ -94,11 +106,11 @@
 }
 
 .tok-comment {
-  color: #6e7781;
+  color: var(--code-comment);
 }
 
 .tok-key {
-  color: #0550ae;
+  color: var(--code-key);
 }
 
 .pane-head {
@@ -106,14 +118,14 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 16px;
-  border-bottom: 1px solid #d0d7de;
-  background: #f6f8fa;
+  border-bottom: 1px solid var(--border);
+  background: var(--subtle);
   font-size: 13px;
   font-weight: 600;
 }
 
 .hint {
-  color: #59636e;
+  color: var(--muted);
   font-weight: 400;
   font-size: 12px;
 }
@@ -139,8 +151,8 @@
   gap: 3px;
   margin: 0;
   padding: 10px 16px;
-  border-top: 1px solid #d0d7de;
-  background: #f6f8fa;
+  border-top: 1px solid var(--border);
+  background: var(--subtle);
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   font-size: 12px;
 }
@@ -152,7 +164,7 @@
 
 .readout dt {
   min-width: 52px;
-  color: #59636e;
+  color: var(--muted);
 }
 
 .readout dd {

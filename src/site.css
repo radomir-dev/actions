@@ -1,11 +1,36 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
+  --bg: #f6f8fa;
+  --panel: #ffffff;
+  --subtle: #f6f8fa;
+  --fg: #1f2328;
+  --muted: #59636e;
+  --border: #d0d7de;
+  --accent: #0969da;
+  --strong: #1f2328;
+  --on-strong: #ffffff;
+  --watermark: #8b949e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #010409;
+    --panel: #0d1117;
+    --subtle: #151b23;
+    --fg: #f0f6fc;
+    --muted: #9198a1;
+    --border: #3d444d;
+    --accent: #4493f8;
+    --strong: #f0f6fc;
+    --on-strong: #0d1117;
+    --watermark: #6e7781;
+  }
 }
 
 body {
   margin: 0;
-  background: #f6f8fa;
-  color: #1f2328;
+  background: var(--bg);
+  color: var(--fg);
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
   font-size: 14px;
@@ -13,7 +38,7 @@ body {
 }
 
 a {
-  color: #0969da;
+  color: var(--accent);
 }
 
 .site-header {
@@ -24,34 +49,34 @@ a {
   align-items: center;
   gap: 12px;
   padding: 10px 20px;
-  border-bottom: 1px solid #d0d7de;
-  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
 }
 
 .site-brand {
-  color: #1f2328;
+  color: var(--fg);
   font-weight: 600;
   text-decoration: none;
 }
 
 .site-brand span {
   padding: 0 2px;
-  color: #59636e;
+  color: var(--muted);
 }
 
 .site-sub {
-  color: #59636e;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .site-icon {
   display: flex;
   margin-left: auto;
-  color: #59636e;
+  color: var(--muted);
 }
 
 .site-icon:hover {
-  color: #1f2328;
+  color: var(--fg);
 }
 
 main {
@@ -69,13 +94,13 @@ h1 {
 .lead {
   max-width: 78ch;
   margin: 0 0 8px;
-  color: #59636e;
+  color: var(--muted);
   font-size: 15px;
 }
 
 .meta {
   margin: 0;
-  color: #59636e;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -90,7 +115,7 @@ h1 {
 }
 
 .site-watermark {
-  color: #8b949e;
+  color: var(--watermark);
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   font-size: 11px;
   letter-spacing: 0.04em;
@@ -99,7 +124,7 @@ h1 {
 }
 
 .site-watermark:hover {
-  color: #59636e;
+  color: var(--muted);
   text-decoration: underline;
 }
 
