@@ -19,6 +19,10 @@ on:
         description: Comma-separated repository permissions allowed to trigger a run by editing the comment.
         type: string
         default: admin,maintain,write
+      tick:
+        description: Comma-separated toggle ids to switch on before reading, keeping a default the user can untick.
+        type: string
+        default: ''
     outputs:
       number:
         description: Pull request number the comment belongs to.
@@ -106,3 +110,4 @@ jobs:
         with:
           number: ${{ steps.pull.outputs.number }}
           marker: ${{ inputs.marker }}
+          tick: ${{ inputs.tick }}

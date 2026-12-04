@@ -10,6 +10,10 @@ inputs:
     description: HTML marker identifying the sticky comment.
     required: false
     default: pr-slots
+  tick:
+    description: Comma-separated toggle ids to switch on before reading.
+    required: false
+    default: ''
 
 outputs:
   state:
@@ -31,4 +35,5 @@ runs:
         GITHUB_TOKEN: ${{ github.token }}
         INPUT_NUMBER: ${{ inputs.number }}
         INPUT_MARKER: ${{ inputs.marker }}
+        INPUT_TICK: ${{ inputs.tick }}
       run: node "$GITHUB_ACTION_PATH/index.mjs"

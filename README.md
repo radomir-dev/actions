@@ -31,7 +31,7 @@ Writes one slot. Opens the comment from `template` when the pull request has non
 
 Reads the toggles. Exposes `state` (object), `off` (array of ids that are unticked) and `flipped` (array of ids that changed in the edit that triggered the run).
 
-Takes `number` and `marker`, both optional, as above.
+Takes `number`, `marker` and `tick`, all optional, as above. `tick` is a comma-separated list of toggle ids to switch on before reading: the boxes are written into the comment, so a user can untick them afterwards. An edit of the comment never ticks anything, or the default would fight the user.
 
 ## pr-guard
 
@@ -49,7 +49,7 @@ jobs:
     uses: radomir-dev/actions/.github/workflows/pr-comment.yml@v1
 ```
 
-Inputs: `marker`, `template`, `number`, `allowed-permissions` (default `admin,maintain,write`, checked only for comment edits; bots always pass). Outputs: `number`, `short`, `sha`, `base-sha`, `state`, `off`, `flipped`.
+Inputs: `marker`, `template`, `number`, `tick`, `allowed-permissions` (default `admin,maintain,write`, checked only for comment edits; bots always pass). Outputs: `number`, `short`, `sha`, `base-sha`, `state`, `off`, `flipped`.
 
 Every consumer keeps its own rules: which labels restart what, which slots exist, what happens when a toggle is off.
 
