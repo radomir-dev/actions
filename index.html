@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/actions/favicon.svg" />
+    <title>actions — what the sticky PR comment looks like</title>
+    <meta
+      name="description"
+      content="A playground for the sticky pull request comment that pr-slot and pr-toggle keep up to date."
+    />
+    <link rel="canonical" href="https://radomir.dev/actions/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="actions — what the sticky PR comment looks like" />
+    <meta
+      property="og:description"
+      content="A playground for the sticky pull request comment that pr-slot and pr-toggle keep up to date."
+    />
+    <meta property="og:url" content="https://radomir.dev/actions/" />
+    <meta name="twitter:card" content="summary" />
+    <script type="module" crossorigin src="/actions/assets/index-CcNuu65F.js"></script>
+    <link rel="stylesheet" crossorigin href="/actions/assets/index-WIQlSkB7.css">
+  </head>
+  <body>
+    <main>
+      <h1>What the sticky comment looks like</h1>
+      <p class="lead">
+        pr-slot and pr-toggle keep one comment on a pull request up to date. Pick a state, read the
+        workflow on the left, then click a checkbox on the right to see what the next run reports.
+      </p>
+      <p class="meta">
+        Rendered with <a href="https://github.com/radomir-dev/pr-scene">pr-scene</a> · Source:
+        <a href="https://github.com/radomir-dev/actions">radomir-dev/actions</a>
+      </p>
+
+      <section class="playground" aria-label="Comment playground">
+        <div class="presets" id="presets" role="tablist" aria-label="Comment state"></div>
+        <p class="preset-note" id="preset-note"></p>
+
+        <div class="panes">
+          <div class="pane">
+            <div class="pane-tabs" role="tablist" aria-label="Source">
+              <button
+                type="button"
+                class="tab is-active"
+                data-pane="workflow"
+                role="tab"
+                aria-selected="true"
+              >
+                preview.yml
+              </button>
+              <button type="button" class="tab" data-pane="template" role="tab" aria-selected="false">
+                pr-comment.md
+              </button>
+            </div>
+            <pre class="code" id="code"></pre>
+          </div>
+
+          <div class="pane">
+            <div class="pane-head">
+              <span>Pull request comment</span>
+              <span class="hint">click a box to edit</span>
+            </div>
+            <div class="preview-scroll" id="preview"></div>
+            <dl class="readout" id="readout"></dl>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
