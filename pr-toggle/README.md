@@ -12,6 +12,7 @@ Parses the toggle boxes of a sticky pull request comment and exposes their state
 | --- | --- | --- | --- |
 | `number` | no |  | Pull request number. Defaults to the pull request of the running event. |
 | `marker` | no | pr-slots | HTML marker identifying the sticky comment. |
+| `tick` | no |  | Comma-separated toggle ids to switch on before reading. |
 
 ## Outputs
 
